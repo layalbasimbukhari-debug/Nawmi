@@ -5,8 +5,15 @@ on:
 permissions:
   contents: read
 jobs:
+  files:
+    # Quick check on Linux: shows whether GitHub is running jobs at all
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - run: test -f project.yml && python3 -c "import json;json.load(open('App/Assets.xcassets/Contents.json'))"
   build:
-    runs-on: macos-15-intel
+    runs-on: macos-15
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
