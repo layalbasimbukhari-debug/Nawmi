@@ -1,0 +1,27 @@
+# Second way to build, for when GitHub has no free Macs. Starts only by hand.
+workflows:
+  nawmi:
+    name: Nawmi unsigned IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+    scripts:
+      - name: Test the sleep and ring logic
+        script: swift test
+      - name: Create the Xcode project
+        script: |
+          which xcodegen || brew install xcodegen
+          xcodegen generate
+      - name: Build without signing
+        script: |
+          xcodebuild -project Nawmi.xcodeproj -scheme Nawmi -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+      - name: Package the IPA
+        script: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/Nawmi.app Payload/
+          zip -qry Nawmi.ipa Payload
+    artifacts:
+      - Nawmi.ipa
