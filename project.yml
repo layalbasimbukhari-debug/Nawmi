@@ -1,0 +1,39 @@
+name: Nawmi
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "16.0"
+  developmentLanguage: ar
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  Nawmi:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - Sources/NawmiCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.nawmi
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: Generated/Info.plist
+      properties:
+        CFBundleDisplayName: نومي
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        CFBundleLocalizations: [ar]
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIBackgroundModes: [bluetooth-central]
+        NSBluetoothAlwaysUsageDescription: يحتاج التطبيق البلوتوث عشان يقرأ سجلات النوم والنبض من خاتمك.
+schemes:
+  Nawmi:
+    build:
+      targets:
+        Nawmi: all

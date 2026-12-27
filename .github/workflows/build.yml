@@ -1,0 +1,37 @@
+name: Build Nawmi
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - name: Test the sleep and ring logic
+        run: swift test
+      - name: Create the Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Build without signing
+        run: |
+          set -o pipefail
+          xcodebuild -project Nawmi.xcodeproj -scheme Nawmi -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build | tee build.log | tail -40
+      - name: Show errors
+        if: failure()
+        run: grep -E "error:" build.log | sort -u || true
+      - name: Package the IPA
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/Nawmi.app Payload/
+          zip -qry Nawmi.ipa Payload
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Nawmi
+          path: Nawmi.ipa
+          if-no-files-found: error

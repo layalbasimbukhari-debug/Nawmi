@@ -1,0 +1,7 @@
+.build/
+build/
+Generated/
+*.xcodeproj
+Payload/
+*.ipa
+build.log
